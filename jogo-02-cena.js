@@ -1,0 +1,26 @@
+/* ANA JANSEN, capítulo 1. Câmera, luzes, brilho, tela cheia, chuva e personagens. Os arquivos jogo-01 a jogo-12 e jogo.js carregam nesta ordem. */
+/* ===== 3. CENA ===== */
+const cena=new THREE.Scene();cena.background=new THREE.Color(0x070b11);cena.fog=new THREE.FogExp2(0x070b11,.036);
+const cam=new THREE.PerspectiveCamera(70,1,.025,150);cam.rotation.order='YXZ';cena.add(cam);
+const rend=new THREE.WebGLRenderer({canvas:$('tela'),antialias:true,powerPreference:'high-performance'});rend.toneMapping=THREE.ACESFilmicToneMapping;rend.toneMappingExposure=1.25;rend.localClippingEnabled=true;let qual=1.5;
+/* como câmera de verdade: perto da parede a luz baixa, para o branco não estourar */
+let paredeK=1;const pertoParede=()=>{const c=Math.cos(eu.pitch),sx=-Math.sin(eu.yaw)*c,sz=-Math.cos(eu.yaw)*c;for(let d=.2;d<3.5;d+=.2)if(W.altura(eu.x+sx*d,eu.z+sz*d,eu.y)===null)return lim((d/3.4)**1.08,.07,1);return 1};
+/* tela cheia: o navegador só deixa pedir logo depois de um toque, por isso vai junto com Começar e Continuar */
+const raizT=document.documentElement,naCheia=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),podeCheia=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled),jaApp=()=>matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone===true;
+const cheia=async v=>{try{if(v&&!naCheia()){const f=raizT.requestFullscreen||raizT.webkitRequestFullscreen;if(!f||!podeCheia())return jaApp();await f.call(raizT,{navigationUI:'hide'})}else if(!v&&naCheia())await(document.exitFullscreen||document.webkitExitFullscreen).call(document);return true}catch(e){return false}};
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{medir();pintaCheia()});
+const pintaCheia=t=>{const b=$('bCheia');b.textContent='Tela cheia';const s=document.createElement('span');s.textContent=naCheia()||jaApp()?'Ligada':'Desligada';b.append(s);$('cheiaTxt').textContent=t??(podeCheia()||jaApp()?'':semCheia)},semCheia='Este navegador não libera a tela cheia nesta página. Abra o arquivo Ana Jansen.html no Chrome do celular.';
+/* brilho escolhido nos ajustes: [exposição, luz do céu]. É aplicado a cada quadro */
+const BRILHO=[[.8,.75],[1,1],[1.38,1.45]],brilhoT=()=>BRILHO[salvo.brilho??1];
+const medir=()=>{const w=innerWidth,h=innerHeight;rend.setPixelRatio(Math.min(devicePixelRatio||1,qual));rend.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?76:62;cam.updateProjectionMatrix()};addEventListener('resize',medir);medir();
+const ceu=new THREE.HemisphereLight(0x7d9cc4,0x22252a,.95);cena.add(ceu);
+const foco=new THREE.SpotLight(0xfff0cf,0,28,.56,.6,1.25);cam.add(foco);foco.position.set(.2,-.18,0);cam.add(foco.target);foco.target.position.set(0,-.04,-6);
+const pts=[0,1].map(()=>{const p=new THREE.PointLight(0xffb45c,0,17,1.5);cena.add(p);return p}),luzP=new THREE.PointLight(0xffe6c0,0,5.5,1.5),luzC=new THREE.PointLight(0xffd9a0,0,3,1.4);cena.add(luzP,luzC);
+const W=criarMundo(cena),U=W.U,capricho=CAPRICHO(cena,U),voltaW=W.volta,_v=W.volta=v=>{voltaW(v);/* na volta, alguém virou a santa */CAPRICHO.santa.rotation.y=v?-PI/2:PI/2},molhado=MOLHADO(cena,W),sala=SALA(cena,W);cam.add(sala.pano);NATUREZA(cena,W);
+let ceuB=.95,sacadaK=0;const NOITE=new THREE.Color(0x070b11),CLARAO=new THREE.Color(0x44587a);
+const pedro=PEDROV.nova({lanterna:true});pedro.VA=1.05;pedro.VC=2.41;cena.add(pedro.g);pedro.g.visible=false;
+const vulto=PESSOA.nova({sombra:0x0c0a09,corte:[new THREE.Plane(V(0,-1,0),1.5)],sem:['eyes','eyelashes','teeth','brows','hair','colete']});vulto.g.scale.setScalar(1.08);cena.add(vulto.g);vulto.g.visible=false;{const s=new THREE.Mesh(new THREE.CylinderGeometry(.2,.42,.95,18,1,true),new THREE.MeshStandardMaterial({color:0x0c0a09,roughness:.9,side:2}));s.position.y=.66;vulto.g.add(s);vulto.tocar('Idle_Loop')}
+// chuva em volta do jogador e a cortina da sacada
+const chuvas=[[420,()=>[rnd()*16-8,rnd()*9,rnd()*16-8]],[260,()=>[rnd()*.35,rnd()*3.2,rnd()*9.4-4.7]]].map(([n,f],k)=>{const a=new Float32Array(n*6);for(let i=0;i<n;i++){const [x,y,z]=f();a.set([x,y,z,x+.02,y+(k?.6:.34),z],i*6)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const m=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x9fb4c6,transparent:true,opacity:0}));m.frustumCulled=false;cena.add(m);return{a,g,m,n,h:k?3.2:9,t:k?.6:.34}});chuvas[1].m.position.set(-2.05,0,-111);
+// luz falsa dentro do carro, vista da sacada
+const carroLonge=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,4,64,64,64);r.addColorStop(0,'rgba(255,214,140,.95)');r.addColorStop(.4,'rgba(255,190,110,.4)');r.addColorStop(1,'rgba(255,170,90,0)');g.fillStyle=r;g.fillRect(0,0,128,128);g.fillStyle='#d8dad6';g.beginPath();g.roundRect(30,66,68,30,8);g.fill();g.fillStyle='#f3cf8a';g.beginPath();g.moveTo(40,67);g.lineTo(47,47);g.lineTo(81,47);g.lineTo(88,67);g.fill();g.fillStyle='#120c08';g.beginPath();g.arc(73,55,4.5,0,7);g.fill();g.fillRect(67,59,12,8);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,fog:false,depthWrite:false}));s.scale.set(5.2,5.2,1);s.position.set(1.1,1.7,-78);s.visible=false;cena.add(s);return s})();

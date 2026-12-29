@@ -19,7 +19,7 @@ const vira=g=>{g.scale(-1,1,1);if(g.index){const a=g.index.array;for(let i=0;i<a
  g.p(new THREE.CircleGeometry(.142,48),M(0xffffff,.6,0,{map:face}),0,.25,.15);g.p(new THREE.TorusGeometry(.148,.011,12,48),lat,0,.25,.15);g.p(ci(.15,.12,40),mEsc,0,.25,.085,PI/2);
  g.p(cx(.006,.3,.004),lat2,.015,-.14,.09,0,0,.05);g.p(ci(.052,.012,32),lat,.024,-.31,.09,PI/2);g.p(cx(.31,.42,.004),M(0x9fb4bb,.06,.1,{transparent:true,opacity:.13}),0,-.22,.145);for(const y of[-.005,-.435])g.p(cx(.33,.018,.02),mMad,0,y,.145)}
 /* ---- Nossa Senhora no nicho ---- */
-{const g=grupo(-3.735,1.05,-115.4,PI/2),man=M(0x2a5c96,.5),tun=M(0xe6e0d2,.6),pel=M(0xc49a78,.55),our=M(0xd0a63e,.3,.75);
+{const g=CAPRICHO.santa=grupo(-3.735,1.05,-115.4,PI/2),man=M(0x2a5c96,.5),tun=M(0xe6e0d2,.6),pel=M(0xc49a78,.55),our=M(0xd0a63e,.3,.75);
  g.p(ci(.1,.03,28,.115),M(0x8d7a5c,.8),0,.015,0);const c=g.p(torno([[.0,.03],[.092,.03],[.088,.06],[.075,.2],[.062,.33],[.052,.4],[.03,.44],[0,.45]],36),tun);c.scale.z=.7;
  const dob=torno([[.104,.035],[.108,.05],[.1,.16],[.092,.28],[.088,.36],[.07,.43],[.05,.47],[.046,.52],[.05,.56],[.036,.595],[0,.608]],56,PI*.17,PI*1.66),p=dob.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(x,z),k=1+Math.sin(a*11)*.045*Math.max(0,1-y/.45);p.setXYZ(i,x*k,y,z*k*.78)}dob.computeVertexNormals();man.side=2;g.p(dob,man);
  for(const s of[-1,1]){const cv=new THREE.CatmullRomCurve3([[.053,.036,.074],[.05,.16,.069],[.046,.28,.064],[.043,.36,.058],[.034,.43,.047]].map(q=>new THREE.Vector3(s*q[0]*1.02,q[1],q[2])));g.p(new THREE.TubeGeometry(cv,20,.0032,6),our)}

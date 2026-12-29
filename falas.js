@@ -36,6 +36,8 @@ fl1:['Pedro','Ei, siow! Tira essa luz da minha cara! Pra me gravar é mais caro!
 in18:['Pedro','Isso aí é velho.',.92,''],in19:['Pedro','Três dias. Pra uma vida inteira.',.94,'triste'],
 /* o puxão e a volta */
 px:['Pedro','Vem! Vem! Vem!',1.12,'susto'],nl1:['Pedro','Não olha pra trás.',.92,''],nl2:['Davi','Por quê?',.95],nl3:['Pedro','Porque eu tô pedindo.',.88,'susto'],
+/* alguém bate embaixo da rua, no ritmo do assobio que Pedro só ensinou para duas pessoas */
+bt1:['Davi','Tu ouviu?',.9],bt2:['Pedro','É cano velho, siow. A água bate.',.94],bt3:['Davi','No ritmo do teu assobio?',.88],bt4:['Pedro','Faz um ano que eu escuto isso. Eu achava que era saudade.',.84,'triste'],
 /* chamados: quando Davi se afasta ou fica parado */
 ch1:['Pedro','Tu tá ficando doido é, siow? Tá indo pra longe só!',1.08,'susto'],
 ch2:['Pedro','Perainda, siow! Minha perna é curta!',1.06,'sorri'],
