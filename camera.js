@@ -1,0 +1,19 @@
+/* ===== CÂMERA =====
+   A imagem do jogo vira a filmagem do celular de Davi: REC, contador, zoom, grão e
+   interferência. Filmar uma pista por um instante guarda um clipe na galeria. */
+window.CAMERA=(()=>{'use strict';const $=i=>document.getElementById(i),el=$('camera'),gr=$('grao'),g=gr.getContext('2d'),lim=(v,a,b)=>Math.max(a,Math.min(b,v));
+const N=6,W=108,H=216,telas=[];for(let k=0;k<N;k++){const d=g.createImageData(W,H);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=Math.random()<.5?34:12}telas.push(d)}gr.width=W;gr.height=H;
+/* o que vale a pena filmar: posição vem do alvo de mesmo nome */
+const NOTAS={correio:['Correio','Contas de luz, todas fechadas. Ninguém mora aqui faz tempo.'],poste:['Poças','Duas marcas do tamanho de pés, embaixo do lampião que apagou.'],lista:['A parede do Pedro','Ele anota cada carro da rua. Quase nenhum está aqui.'],altura:['Três riscos','C, R e M. O giz da Mel ainda solta pó.'],fresta:['Escavadeira','Motor quente, de madrugada, numa obra interditada.'],sandalia:['Sandália','Limpa. No meio da lama.'],grade:['Grade do beco','Sai ar frio lá de baixo. Uma criança passa.'],santa:['A santa','Alguém cuida dela toda noite.'],unha:['A porta','Quatro riscos de unha. Do lado de dentro.'],copos:['A mesa','Três copos lavados. Migalha de hoje.'],desenhos:['Desenhos','Um homem de colete laranja, desenhado muitas vezes.'],desenho:['As setas','Medidas de carga. Tudo se junta no tapume da obra.']},total=Object.keys(NOTAS).length;
+let tg=0,q=0,seg=0,ruido=0,alvo=null,tA=0,bip=0,zoom=1,z=1;const doi=n=>String(n).padStart(2,'0');
+const API={on:false,NOTAS,total,zoom:()=>z,liga(v){API.on=v;$('bCam').classList.toggle('on',v);if(!v){zoom=1;pinta()}},
+ passo(dt,o){const vis=API.on&&o.vis;el.hidden=!vis;z+=((vis?zoom:1)-z)*Math.min(1,dt*7);if(!vis){alvo=null;tA=0;return null}seg+=dt;ruido+=(o.glitch-ruido)*Math.min(1,dt*(o.glitch>ruido?5:1.6));
+  if((tg-=dt)<0){tg=.075;g.putImageData(telas[q=(q+1+(Math.random()*4|0))%N],0,0);if(ruido>.12){const n=Math.round(ruido*9*Math.random());for(let i=0;i<n;i++){const y=Math.random()*H,h=1+Math.random()*ruido*13;g.fillStyle=Math.random()<.5?`rgba(210,225,235,${.12+ruido*.3})`:`rgba(0,0,0,${.3+ruido*.4})`;g.fillRect(0,y,W,h)}}gr.style.opacity=.5+ruido*.5;
+   const pulo=ruido>.3&&Math.random()<ruido*.4;$('tela').style.transform=pulo?`translate(${(Math.random()-.5)*26*ruido}px,${(Math.random()-.5)*8*ruido}px) scale(1.03)`:'';
+   /* perto dela, o contador salta para 8760 horas: exatamente um ano */
+   const s=Math.floor(seg);$('recT').textContent=ruido>.55&&Math.random()<.4?'8760:02:31':`${doi(s/3600|0)}:${doi((s/60|0)%60)}:${doi(s%60)}`;$('recH').textContent=ruido>.7&&Math.random()<.3?'02:31':o.hora;$('recB').textContent=Math.round(o.bat)+'%'}
+  /* foco: fecha a moldura em cima da pista */
+  if(o.pista!==alvo){alvo=o.pista;tA=0;$('mira').classList.remove('pega');if(alvo)void $('mira').offsetWidth}$('mira').classList.toggle('pega',!!alvo);if(alvo){tA+=dt;$('mira').style.setProperty('--k',lim(tA/1.3,0,1));if(tA>1.3){const a=alvo;alvo=null;tA=-9;return a}}return null},
+ mostra(n,qt){const t=$('clipe');t.textContent=`Clipe salvo: ${NOTAS[n][0]}. ${qt} de ${total}`;t.hidden=true;void t.offsetWidth;t.hidden=false;clearTimeout(bip);bip=setTimeout(()=>t.hidden=true,3200)},
+ foto(fonte){const c=document.createElement('canvas');c.width=132;c.height=176;const x=c.getContext('2d'),w=fonte.width,h=fonte.height,a=Math.min(w,h*.75),b=a/.75;x.drawImage(fonte,(w-a)/2,(h-b)/2,a,b,0,0,132,176);return c.toDataURL('image/jpeg',.72)},zera(){seg=0;ruido=0}};
+const pinta=()=>document.querySelectorAll('#zoom button').forEach(b=>b.classList.toggle('on',+b.dataset.z===zoom));$('zoom').addEventListener('click',e=>{const b=e.target.closest('button');if(b){zoom=+b.dataset.z;pinta()}});return API})();

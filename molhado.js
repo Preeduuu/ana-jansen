@@ -1,0 +1,22 @@
+/* ===== RUA MOLHADA =====
+   Poças com o céu refletido, o risco de luz dos lampiões no calçamento, os pingos
+   batendo no chão e os relâmpagos. Tudo barato, para rodar no celular. */
+'use strict';
+window.MOLHADO=(cena,W)=>{const PI=Math.PI,rnd=Math.random,lim=(v,a,b)=>Math.max(a,Math.min(b,v)),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const lona=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
+/* o que a água vê: céu de chuva entre os dois telhados */
+const ceuR=lona(256,128,(g,w,h)=>{const l=g.createLinearGradient(0,0,0,h);l.addColorStop(0,'#5d7590');l.addColorStop(.3,'#33465c');l.addColorStop(.5,'#141c26');l.addColorStop(1,'#05070a');g.fillStyle=l;g.fillRect(0,0,w,h);g.fillStyle='#0a0e14';for(let x=0;x<w;x+=16){const lado=Math.abs(Math.sin(x/w*PI*2));g.fillRect(x,h*.5-lado*h*.26-(x%48?0:4),16,h*.5)}});ceuR.mapping=THREE.EquirectangularReflectionMapping;
+/* ---- poças: contorno irregular, todas numa malha só ---- */
+{const p=[],n=[],cor=[],ix=[];for(const [x,z,r,e] of window.POCAS||[]){const b=p.length/3,N=36,f=x*7+z,bota=(k,a)=>{for(let i=0;i<N;i++){const t=i/N*PI*2,q=r*k*(1+Math.sin(t*2+f)*.16+Math.sin(t*3+f*2)*.12+Math.sin(t*5+f*3)*.06);p.push(x+Math.cos(t)*q,.013,z+Math.sin(t)*q*e*1.25);n.push(0,1,0);cor.push(1,1,1,a)}};p.push(x,.013,z);n.push(0,1,0);cor.push(1,1,1,1);bota(.62,.95);bota(.86,.6);bota(1.04,0);for(let i=0;i<N;i++){const j=(i+1)%N,A=b+1,B=A+N,C=B+N;ix.push(b,A+j,A+i,A+i,A+j,B+j,A+i,B+j,B+i,B+i,B+j,C+j,B+i,C+j,C+i)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cor,4));g.setIndex(ix);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x4a5866,roughness:.13,metalness:.35,envMap:ceuR,envMapIntensity:.7,transparent:true,vertexColors:true,opacity:.5,depthWrite:false}));cena.add(m)}
+/* ---- risco de luz no chão, sempre virado para quem olha ---- */
+const risco=lona(64,256,(g,w,h)=>{const d=g.createImageData(w,h);for(let y=0;y<h;y++){const v=Math.sin(y/h*PI)**1.3,faixa=.62+.38*Math.sin(y*.39+Math.sin(y*.13)*2);for(let x=0;x<w;x++){const u=Math.exp(-(((x-w/2+Math.sin(y*.5)*2.4)/(w*.19))**2)),k=u*v*faixa,i=(y*w+x)*4;d.data[i]=255;d.data[i+1]=182;d.data[i+2]=96;d.data[i+3]=k*255}}g.putImageData(d,0,0)}),gr=new THREE.PlaneGeometry(1,1);gr.rotateX(-PI/2);
+const riscos=W.lamps.map(l=>{const m=new THREE.Mesh(gr,new THREE.MeshBasicMaterial({map:risco,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));m.visible=false;m.renderOrder=2;cena.add(m);return{l,m}});
+/* ---- pingos: anéis que abrem e somem ---- */
+const N=64,an=new THREE.RingGeometry(.62,1,12);an.rotateX(-PI/2);const pingo=new THREE.InstancedMesh(an,new THREE.MeshBasicMaterial({color:0x8fa6ba,transparent:true,opacity:.2,depthWrite:false}),N),vida=new Float32Array(N).map(()=>rnd()),onde=new Float32Array(N*2),mt=new THREE.Matrix4();pingo.frustumCulled=false;cena.add(pingo);
+/* ---- relâmpago ---- */
+let espera=16+rnd()*12,rt=9;const forca=t=>t<0?0:Math.max(Math.exp(-t*13),t>.17?.75*Math.exp(-(t-.17)*5.5):0);
+return{raio:0,/* o: eu, fase, chuva, coberto, trovao(demora) */passo(dt,o){const fora=!['casa','prende','carro','fim'].includes(o.fase),e=o.eu;
+ for(const {l,m} of riscos){const b=l.m.emissiveIntensity/2.4,dx=l.x-e.x,dz=l.z-e.z,d=Math.hypot(dx,dz);m.visible=fora&&b>.03&&d>1.5&&d<75;if(!m.visible)continue;/* onde o espelho mostraria a lâmpada: altura do olho sobre a soma das alturas */const k=1.62/(1.62+3.55),c=d*.36+1;m.position.set(lim(e.x+dx*k,-3.7,3.7),.032,e.z+dz*k);m.rotation.y=Math.atan2(dx,dz);m.scale.set(.34+d*.022,1,c);m.material.opacity=b*.5*Math.min(1,d/6)*Math.exp(-((d*.02)**2))}
+ const cai=fora&&o.chuva>.2;pingo.visible=cai;if(cai){for(let i=0;i<N;i++){vida[i]+=dt*2.9;if(vida[i]>1){vida[i]=rnd()*.25;const a=rnd()*PI*2,r=.8+Math.sqrt(rnd())*6.5;let x=e.x+Math.cos(a)*r,z=e.z+Math.sin(a)*r;if(Math.abs(x)>3.05)x=(rnd()-.5)*6;onde[i*2]=x;onde[i*2+1]=z}const v=vida[i],s=.012+v*.075;mt.makeScale(s,1,s*(1-v*.15));mt.setPosition(onde[i*2],.022,onde[i*2+1]);pingo.setMatrixAt(i,mt)}pingo.instanceMatrix.needsUpdate=true}
+ rt+=dt;if(!calmo&&o.fase==='rua'&&o.chuva>.5&&!o.coberto){espera-=dt;if(espera<0){espera=24+rnd()*24;rt=0;o.relampago&&o.relampago(.9+rnd()*1.6)}}this.raio=rt<2?forca(rt):0}}};
